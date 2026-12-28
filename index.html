@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arabisch-Lern-App – Klassisches Arabisch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-soft: #f1ede4;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f5132;
+      --primary-light: #e6f4ec;
+      --accent: #b45309;
+      --accent-light: #fef3c7;
+      --border: #e5e0d5;
+      --new-bg: #fef3c7;
+      --new-border: #f59e0b;
+      --learning-bg: #dbeafe;
+      --learning-border: #3b82f6;
+      --known-bg: transparent;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .brand h1 { font-size: 16px; font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--primary); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { opacity: 0.92; }
+    button.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      margin-bottom: 24px;
+    }
+    .hero h2 { font-size: 24px; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 15px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .tag.live { background: var(--primary-light); color: var(--primary); }
+    .tag.soon { background: var(--surface-soft); color: var(--muted); }
+    .tag.beta { background: var(--accent-light); color: var(--accent); }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .text-list {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .reader-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .reader-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .arabic-passage {
+      font-size: 32px;
+      line-height: 2.25;
+      text-align: right;
+      direction: rtl;
+    }
+
+    .word-token {
+      display: inline-block;
+      padding: 2px 7px;
+      margin: 2px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .word-token:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .word-token.status-new {
+      background: var(--new-bg);
+      border-color: #fde68a;
+    }
+    .word-token.status-learning {
+      background: var(--learning-bg);
+      border-color: #bfdbfe;
+    }
+    .word-token.selected {
+      outline: 2px solid var(--primary);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .inspector-word {
+      font-size: 40px;
+      color: var(--primary);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .info-pill {
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .info-pill small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vocab-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .field textarea.arabic {
+      font-size: 22px;
+      min-height: 110px;
+    }
+
+    .canvas-wrap {
+      background: #fff;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+    canvas#pad {
+      display: block;
+      width: 100%;
+      height: 300px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .guide-letter {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-size: 170px;
+      color: rgba(15, 81, 50, 0.12);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="switchView('home')">
+        <div class="brand-badge">ع</div>
+        <div>
+          <h1>Klassisches Arabisch</h1>
+          <span>Koran, Hadith &amp; Madina-Kurs</span>
+        </div>
+      </div>
+      <div class="nav-controls">
+        <button id="nav-home" class="active" onclick="switchView('home')">Start</button>
+        <button id="nav-reader" onclick="switchView('reader')">Guided Reading</button>
+        <button id="nav-vocab" onclick="switchView('vocab')">Vokabelheft</button>
+        <button id="nav-pad" onclick="switchView('pad')">iPad-Stift</button>
+        <button id="tashkil-btn" class="primary" onclick="toggleTashkil()">Tashkil: AN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <h2>Willkommen in deiner Arabisch-Lern-App</h2>
+        <p>Wähle einen Lernmodus. Alle Lernstände und eigenen Texte werden lokal in deinem Browser gespeichert.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card mode-card">
+          <div>
+            <span class="tag live">Aktiv – Phase 1 (MVP)</span>
+            <h3 style="margin: 10px 0 6px;">Guided Reading</h3>
+            <p style="color: var(--muted); font-size: 14px;">
+              Lies klassische Texte (40 Nawawi-Hadithe + eigene Texte), tippe auf Wörter für Wurzel und Grammatik und blende Tashkil jederzeit ein oder aus.
+            </p>
+          </div>
+          <button class="primary" onclick="switchView('reader')">Guided Reading öffnen</button>
+        </div>
+
+        <div class="card mode-card">
+          <div>
+            <span class="tag soon">Phase 2 – Geplant</span>
+            <h3 style="margin: 10px 0 6px;">Erwachsene (Madina 1–3)</h3>
+            <p style="color: var(--muted); font-size: 14px;">
+              Strukturierte deutsche Grammatik-Lektionen auf Basis der drei Madina-Bücher mit direkter Verknüpfung zu deinem Vokabelheft.
+            </p>
+          </div>
+          <button disabled style="opacity: 0.6; cursor: not-allowed;">Demnächst verfügbar</button>
+        </div>
+
+        <div class="card mode-card">
+          <div>
+            <span class="tag beta">Vorschau – iPad-Stift</span>
+            <h3 style="margin: 10px 0 6px;">Kinder ab 6 &amp; Schreiben</h3>
+            <p style="color: var(--muted); font-size: 14px;">
+              Buchstaben lernen und mit dem Apple Pencil auf dem iPad (oder per Maus/Touch) direkt auf der Schreibfläche nachzeichnen.
+            </p>
+          </div>
+          <button onclick="switchView('pad')">Schreibfeld testen</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reader" class="view">
+      <div class="toolbar">
+        <div>
+          <h2>Guided Reading</h2>
+          <p style="color: var(--muted); font-size: 14px;">Tippe auf ein beliebiges Wort im Text für Bedeutung, Wurzel und Grammatik.</p>
+        </div>
+        <button class="primary" onclick="openAddTextModal()">+ Eigenen Text hinzufügen</button>
+      </div>
+
+      <div id="text-list" class="text-list"></div>
+
+      <div class="reader-box">
+        <div class="reader-meta">
+          <div>
+            <h3 id="reader-title"></h3>
+            <small id="reader-source" style="color: var(--muted);"></small>
+          </div>
+          <small id="reader-stats" style="color: var(--primary); font-weight: 600;"></small>
+        </div>
+        <div id="arabic-passage" class="arabic arabic-passage"></div>
+        <div class="legend">
+          <span><span class="dot" style="background:#f59e0b;"></span>Neu</span>
+          <span><span class="dot" style="background:#3b82f6;"></span>Lerne ich</span>
+          <span><span class="dot" style="background:#d1d5db;"></span>Bekannt</span>
+        </div>
+      </div>
+
+      <div id="inspector" class="inspector">
+        <p style="color: var(--muted);">Tippe oben auf ein arabisches Wort, um Details anzuzeigen.</p>
+      </div>
+    </section>
+
+    <section id="view-vocab" class="view">
+      <div class="toolbar">
+        <div>
+          <h2>Mein Vokabelheft</h2>
+          <p style="color: var(--muted); font-size: 14px;">Alle Wörter aus deinen Texten, gefiltert nach Lernstatus.</p>
+        </div>
+        <div class="status-group">
+          <button id="f-all" class="active" onclick="setVocabFilter('all')">Alle</button>
+          <button id="f-new" onclick="setVocabFilter('new')">Neu</button>
+          <button id="f-learning" onclick="setVocabFilter('learning')">Lerne ich</button>
+          <button id="f-known" onclick="setVocabFilter('known')">Bekannt</button>
+        </div>
+      </div>
+      <div id="vocab-list" class="vocab-list"></div>
+    </section>
+
+    <section id="view-pad" class="view">
+      <div class="toolbar">
+        <div>
+          <h2>Schreib-Übung (iPad-Stift / Apple Pencil)</h2>
+          <p style="color: var(--muted); font-size: 14px;">Zeichne den Buchstaben direkt nach. Unterstützt Apple Pencil, Touch und Maus.</p>
+        </div>
+        <div class="status-group">
+          <button onclick="prevLetter()">← Vorheriger</button>
+          <button onclick="nextLetter()">Nächster →</button>
+          <button onclick="clearPad()">Löschen</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;">
+          <strong id="pad-letter-name">Alif (أَلِف)</strong>
+          <small style="color: var(--muted);">Tipp: Auf dem iPad direkt mit dem Apple Pencil schreiben</small>
+        </div>
+        <div class="canvas-wrap">
+          <div id="guide-letter" class="guide-letter">أ</div>
+          <canvas id="pad"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="add-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Eigenen arabischen Text hinzufügen</h3>
+      <div class="field">
+        <label>Titel (Deutsch)</label>
+        <input id="custom-title" type="text" placeholder="z. B. Sure al-Ikhlas oder eigener Hadith" />
+      </div>
+      <div class="field">
+        <label>Quelle (optional)</label>
+        <input id="custom-source" type="text" placeholder="z. B. Eigene Sammlung" />
+      </div>
+      <div class="field">
+        <label>Arabischer Text (mit oder ohne Tashkil)</label>
+        <textarea id="custom-arabic" class="arabic" placeholder="اكتب النص العربي هنا..."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button onclick="closeAddTextModal()">Abbrechen</button>
+        <button class="primary" onclick="saveCustomText()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const StorageService = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem('arabisch_app_' + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem('arabisch_app_' + key, JSON.stringify(value));
+        } catch {}
+      }
+    };
+
+    const TASHKIL_REGEX = /[\u064B-\u065F\u0670]/g;
+    function stripTashkil(text) {
+      return text.replace(TASHKIL_REGEX, '');
+    }
+
+    const DEFAULT_TEXTS = [
+      {
+        id: 'nawawi-1',
+        title_de: 'Hadith 1: Die Taten und die Absichten',
+        source: '40 Hadithe von an-Nawawi (Auszug)',
+        words: [
+          { arabic_voweled: 'إِنَّمَا', root: '—', meaning_de: 'wahrlich, nur', grammar_note: 'Einschränkungspartikel (أداة حصر)' },
+          { arabic_voweled: 'الْأَعْمَالُ', root: 'ع م ل', meaning_de: 'die Taten', grammar_note: 'Plural von عَمَل, Nominativ (مبتدأ)' },
+          { arabic_voweled: 'بِالنِّيَّاتِ،', root: 'ن و ي', meaning_de: 'durch die Absichten', grammar_note: 'Präposition بِ + Genitiv Plural' },
+          { arabic_voweled: 'وَإِنَّمَا', root: '—', meaning_de: 'und wahrlich nur', grammar_note: 'Konjunktion وَ + إِنَّمَا' },
+          { arabic_voweled: 'لِكُلِّ', root: 'ك ل ل', meaning_de: 'für jeden', grammar_note: 'Präposition لِ + كُلِّ (Genitiv)' },
+          { arabic_voweled: 'امْرِئٍ', root: 'م ر أ', meaning_de: 'Menschen / Mann', grammar_note: 'Genitiv (مضاف إليه)' },
+          { arabic_voweled: 'مَا', root: '—', meaning_de: 'das, was', grammar_note: 'Relativpronomen (اسم موصول)' },
+          { arabic_voweled: 'نَوَى.', root: 'ن و ي', meaning_de: 'er beabsichtigte', grammar_note: 'Verb Perfekt, 3. Pers. Sg. mask.' }
+        ]
+      },
+      {
+        id: 'nawawi-3',
+        title_de: 'Hadith 3: Die fünf Säulen des Islam',
+        source: '40 Hadithe von an-Nawawi',
+        words: [
+          { arabic_voweled: 'بُنِيَ', root: 'ب ن ي', meaning_de: 'wurde erbaut', grammar_note: 'Verb Perfekt Passiv (مبني للمجهول)' },
+          { arabic_voweled: 'الْإِسْلَامُ', root: 'س ل م', meaning_de: 'der Islam', grammar_note: 'Subjekt des Passivs (نائب فاعل)' },
+          { arabic_voweled: 'عَلَى', root: '—', meaning_de: 'auf', grammar_note: 'Präposition (حرف جر)' },
+          { arabic_voweled: 'خَمْسٍ:', root: 'خ م س', meaning_de: 'fünf (Säulen)', grammar_note: 'Zahlwort im Genitiv' },
+          { arabic_voweled: 'شَهَادَةِ', root: 'ش ه د', meaning_de: 'dem Bezeugen', grammar_note: 'Verbalnomen (مصدر), Genitiv' },
+          { arabic_voweled: 'أَنْ', root: '—', meaning_de: 'dass', grammar_note: 'Partikel' },
+          { arabic_voweled: 'لَا', root: '—', meaning_de: 'kein', grammar_note: 'Verneinungspartikel (لا النافية للجنس)' },
+          { arabic_voweled: 'إِلَهَ', root: 'أ ل ه', meaning_de: 'Gottheit', grammar_note: 'Akkusativ (اسم لا)' },
+          { arabic_voweled: 'إِلَّا', root: '—', meaning_de: 'außer', grammar_note: 'Ausnahmepartikel (أداة استثناء)' },
+          { arabic_voweled: 'اللَّهُ،', root: 'أ ل ه', meaning_de: 'Allah', grammar_note: 'Eigenname, Nominativ' },
+          { arabic_voweled: 'وَإِقَامِ', root: 'ق و م', meaning_de: 'und dem Verrichten', grammar_note: 'Verbalnomen IV. Stamm (إقامة)' },
+          { arabic_voweled: 'الصَّلَاةِ،', root: 'ص ل و', meaning_de: 'des Gebets', grammar_note: 'Genitiv (مضاف إليه)' },
+          { arabic_voweled: 'وَإِيتَاءِ', root: 'أ ت ي', meaning_de: 'und dem Entrichten', grammar_note: 'Verbalnomen IV. Stamm' },
+          { arabic_voweled: 'الزَّكَاةِ،', root: 'ز ك و', meaning_de: 'der Zakah', grammar_note: 'Genitiv (مضاف إليه)' },
+          { arabic_voweled: 'وَحَجِّ', root: 'ح ج ج', meaning_de: 'und der Pilgerfahrt', grammar_note: 'Verbalnomen, Genitiv' },
+          { arabic_voweled: 'الْبَيْتِ،', root: 'ب ي ت', meaning_de: 'zum Hause (Kaaba)', grammar_note: 'Genitiv (مضاف إليه)' },
+          { arabic_voweled: 'وَصَوْمِ', root: 'ص و م', meaning_de: 'und dem Fasten', grammar_note: 'Verbalnomen, Genitiv' },
+          { arabic_voweled: 'رَمَضَانَ.', root: 'ر م ض', meaning_de: 'im Ramadan', grammar_note: 'Diptot (ممنوع من الصرف)' }
+        ]
+      },
+      {
+        id: 'nawawi-13',
+        title_de: 'Hadith 13: Vollkommenheit des Glaubens',
+        source: '40 Hadithe von an-Nawawi',
+        words: [
+          { arabic_voweled: 'لَا', root: '—', meaning_de: 'nicht', grammar_note: 'Verneinungspartikel' },
+          { arabic_voweled: 'يُؤْمِنُ', root: 'أ م ن', meaning_de: 'glaubt (vollkommen)', grammar_note: 'Verb Imperfekt IV. Stamm' },
+          { arabic_voweled: 'أَحَدُكُمْ', root: 'أ ح د', meaning_de: 'einer von euch', grammar_note: 'Subjekt (فاعل) + Pronomen كُمْ' },
+          { arabic_voweled: 'حَتَّى', root: '—', meaning_de: 'bis (dass)', grammar_note: 'Konjunktion mit Subjunktiv' },
+          { arabic_voweled: 'يُحِبَّ', root: 'ح ب ب', meaning_de: 'er liebt / wünscht', grammar_note: 'Verb Imperfekt Subjunktiv (منصوب)' },
+          { arabic_voweled: 'لِأَخِيهِ', root: 'أ خ و', meaning_de: 'für seinen Bruder', grammar_note: 'Präposition لِ + Genitiv (أخو)' },
+          { arabic_voweled: 'مَا', root: '—', meaning_de: 'das, was', grammar_note: 'Relativpronomen' },
+          { arabic_voweled: 'يُحِبُّ', root: 'ح ب ب', meaning_de: 'er liebt / wünscht', grammar_note: 'Verb Imperfekt Indikativ (مرفوع)' },
+          { arabic_voweled: 'لِنَفْسِهِ.', root: 'ن ف س', meaning_de: 'für sich selbst', grammar_note: 'Präposition لِ + نَفْسِ + هِ' }
+        ]
+      }
+    ];
+
+    let showTashkil = StorageService.get('showTashkil', true);
+    let customTexts = StorageService.get('customTexts', []);
+    let wordStatus = StorageService.get('wordStatus', {});
+    let activeTextId = DEFAULT_TEXTS[0].id;
+    let selectedWordIdx = null;
+    let vocabFilter = 'all';
+
+    function getAllTexts() { return [...DEFAULT_TEXTS, ...customTexts]; }
+    function wordKey(w) { return stripTashkil(w.arabic_voweled).replace(/[،.:؛؟!]/g, ''); }
+    function getStatus(w) { return wordStatus[wordKey(w)] || 'new'; }
+
+    function setStatus(w, status) {
+      wordStatus[wordKey(w)] = status;
+      StorageService.set('wordStatus', wordStatus);
+      renderReader();
+      if (selectedWordIdx !== null) {
+        const text = getAllTexts().find(t => t.id === activeTextId);
+        if (text && text.words[selectedWordIdx]) renderInspector(text.words[selectedWordIdx]);
+      }
+      renderVocab();
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('header .nav-controls button[id^="nav-"]').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + name);
+      if (navBtn) navBtn.classList.add('active');
+      if (name === 'reader') renderReader();
+      if (name === 'vocab') renderVocab();
+      if (name === 'pad') initCanvas();
+    }
+
+    function toggleTashkil() {
+      showTashkil = !showTashkil;
+      StorageService.set('showTashkil', showTashkil);
+      document.getElementById('tashkil-btn').textContent = showTashkil ? 'Tashkil: AN' : 'Tashkil: AUS';
+      renderReader();
+      renderVocab();
+    }
+
+    function renderReader() {
+      const texts = getAllTexts();
+      const listEl = document.getElementById('text-list');
+      listEl.innerHTML = '';
+      texts.forEach(t => {
+        const btn = document.createElement('button');
+        btn.textContent = t.title_de;
+        if (t.id === activeTextId) btn.classList.add('active');
+        btn.onclick = () => {
+          activeTextId = t.id;
+          selectedWordIdx = null;
+          document.getElementById('inspector').innerHTML = '<p style="color: var(--muted);">Tippe oben auf ein arabisches Wort, um Details anzuzeigen.</p>';
+          renderReader();
+        };
+        listEl.appendChild(btn);
+      });
+
+      const current = texts.find(t => t.id === activeTextId) || texts[0];
+      document.getElementById('reader-title').textContent = current.title_de;
+      document.getElementById('reader-source').textContent = current.source;
+      const knownCount = current.words.filter(w => getStatus(w) === 'known').length;
+      document.getElementById('reader-stats').textContent = `${knownCount} / ${current.words.length} Wörter bekannt`;
+
+      const passageEl = document.getElementById('arabic-passage');
+      passageEl.innerHTML = '';
+      current.words.forEach((w, idx) => {
+        const span = document.createElement('span');
+        const st = getStatus(w);
+        span.className = 'word-token status-' + st + (idx === selectedWordIdx ? ' selected' : '');
+        span.textContent = showTashkil ? w.arabic_voweled : stripTashkil(w.arabic_voweled);
+        span.onclick = () => {
+          selectedWordIdx = idx;
+          renderReader();
+          renderInspector(w);
+        };
+        passageEl.appendChild(span);
+      });
+    }
+
+    function renderInspector(w) {
+      const st = getStatus(w);
+      const el = document.getElementById('inspector');
+      el.innerHTML = `
+        <div class="arabic inspector-word">${w.arabic_voweled}</div>
+        <div class="inspector-grid">
+          <div class="info-pill"><small>Deutsche Bedeutung</small><strong>${w.meaning_de}</strong></div>
+          <div class="info-pill"><small>Wurzel</small><strong class="arabic" style="font-size:20px;">${w.root}</strong></div>
+          <div class="info-pill"><small>Grammatik-Hinweis</small><span>${w.grammar_note}</span></div>
+        </div>
+        <div class="status-group">
+          <button class="${st === 'new' ? 'active' : ''}" onclick="updateSelectedStatus('new')">Neu</button>
+          <button class="${st === 'learning' ? 'active' : ''}" onclick="updateSelectedStatus('learning')">Lerne ich</button>
+          <button class="${st === 'known' ? 'active' : ''}" onclick="updateSelectedStatus('known')">Bekannt ✓</button>
+        </div>
+      `;
+    }
+
+    function updateSelectedStatus(status) {
+      const current = getAllTexts().find(t => t.id === activeTextId);
+      if (current && selectedWordIdx !== null) setStatus(current.words[selectedWordIdx], status);
+    }
+
+    function setVocabFilter(f) {
+      vocabFilter = f;
+      ['all', 'new', 'learning', 'known'].forEach(k => document.getElementById('f-' + k).classList.toggle('active', k === f));
+      renderVocab();
+    }
+
+    function renderVocab() {
+      const map = new Map();
+      getAllTexts().forEach(t => t.words.forEach(w => { const k = wordKey(w); if (!map.has(k)) map.set(k, w); }));
+      const listEl = document.getElementById('vocab-list');
+      listEl.innerHTML = '';
+      let count = 0;
+      map.forEach(w => {
+        const st = getStatus(w);
+        if (vocabFilter !== 'all' && st !== vocabFilter) return;
+        count++;
+        const div = document.createElement('div');
+        div.className = 'vocab-item';
+        const label = st === 'known' ? 'Bekannt' : st === 'learning' ? 'Lerne ich' : 'Neu';
+        div.innerHTML = `
+          <div>
+            <div class="arabic" style="font-size:26px; color:var(--primary);">${showTashkil ? w.arabic_voweled : stripTashkil(w.arabic_voweled)}</div>
+            <div style="font-size:14px;"><strong>${w.meaning_de}</strong> · Wurzel: <span class="arabic">${w.root}</span></div>
+          </div>
+          <span class="tag ${st === 'known' ? 'live' : st === 'learning' ? 'beta' : 'soon'}">${label}</span>
+        `;
+        listEl.appendChild(div);
+      });
+      if (count === 0) listEl.innerHTML = '<div class="card" style="color:var(--muted);">Keine Wörter in dieser Kategorie.</div>';
+    }
+
+    function openAddTextModal() { document.getElementById('add-modal').classList.add('open'); }
+    function closeAddTextModal() { document.getElementById('add-modal').classList.remove('open'); }
+    function saveCustomText() {
+      const title = document.getElementById('custom-title').value.trim();
+      const source = document.getElementById('custom-source').value.trim() || 'Eigener Text';
+      const arabic = document.getElementById('custom-arabic').value.trim();
+      if (!title || !arabic) return alert('Bitte Titel und arabischen Text eingeben.');
+      const words = arabic.split(/\s+/).filter(Boolean).map(tok => ({
+        arabic_voweled: tok, root: '—', meaning_de: 'Eigener Eintrag (noch nicht übersetzt)', grammar_note: 'Manuell hinzugefügt'
+      }));
+      const newText = { id: 'custom-' + Date.now(), title_de: title, source, words };
+      customTexts.push(newText);
+      StorageService.set('customTexts', customTexts);
+      activeTextId = newText.id;
+      selectedWordIdx = null;
+      document.getElementById('custom-title').value = '';
+      document.getElementById('custom-source').value = '';
+      document.getElementById('custom-arabic').value = '';
+      closeAddTextModal();
+      renderReader();
+    }
+
+    const LETTERS = [
+      { char: 'أ', name: 'Alif (أَلِف)' },
+      { char: 'ب', name: 'Ba (بَاء)' },
+      { char: 'ت', name: 'Ta (تَاء)' },
+      { char: 'ج', name: 'Dschim (جِيم)' },
+      { char: 'ع', name: 'Ain (عَيْن)' }
+    ];
+    let letterIdx = 0, canvasReady = false, drawing = false, ctx = null;
+
+    function initCanvas() {
+      const canvas = document.getElementById('pad');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 300 * dpr;
+      ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0f5132';
+
+      if (!canvasReady) {
+        canvasReady = true;
+        canvas.addEventListener('pointerdown', e => {
+          drawing = true;
+          canvas.setPointerCapture(e.pointerId);
+          ctx.beginPath();
+          const r = canvas.getBoundingClientRect();
+          ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+        });
+        canvas.addEventListener('pointermove', e => {
+          if (!drawing) return;
+          const r = canvas.getBoundingClientRect();
+          const pressure = e.pressure && e.pressure > 0 ? e.pressure : 0.5;
+          ctx.lineWidth = e.pointerType === 'pen' ? Math.max(2, pressure * 9) : 5;
+          ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+          ctx.stroke();
+        });
+        canvas.addEventListener('pointerup', () => { drawing = false; });
+        canvas.addEventListener('pointercancel', () => { drawing = false; });
+      }
+      updateLetterUI();
+    }
+
+    function updateLetterUI() {
+      document.getElementById('guide-letter').textContent = LETTERS[letterIdx].char;
+      document.getElementById('pad-letter-name').textContent = LETTERS[letterIdx].name;
+    }
+    function clearPad() { if (ctx) ctx.clearRect(0, 0, document.getElementById('pad').width, document.getElementById('pad').height); }
+    function prevLetter() { letterIdx = (letterIdx - 1 + LETTERS.length) % LETTERS.length; clearPad(); updateLetterUI(); }
+    function nextLetter() { letterIdx = (letterIdx + 1) % LETTERS.length; clearPad(); updateLetterUI(); }
+
+    document.getElementById('tashkil-btn').textContent = showTashkil ? 'Tashkil: AN' : 'Tashkil: AUS';
+    renderReader();
+  </script>
+</body>
+</html>
