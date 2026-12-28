@@ -129,7 +129,6 @@
       flex: 1; min-width: 240px; max-width: 100%;
     }
 
-    /* Side-by-side Reader + Translation */
     .split-reader {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
@@ -148,9 +147,7 @@
       padding: 22px;
       box-shadow: var(--shadow);
     }
-    .translation-box {
-      background: #fdfcf9;
-    }
+    .translation-box { background: #fdfcf9; }
 
     .box-meta {
       display: flex; justify-content: space-between; align-items: baseline;
@@ -290,16 +287,16 @@
     <section id="view-home" class="view active">
       <div class="hero">
         <h2>Willkommen in deiner Arabisch-Lern-App</h2>
-        <p>Alle 42 Hadithe von Imam an-Nawawi inkl. Überliefererkette (Isnād) und paralleler Übersetzung. Alle Lernstände werden lokal gespeichert.</p>
+        <p>Alle 42 Hadithe von Imam an-Nawawi inkl. Überliefererkette (Isnād) und vollständiger deutscher Übersetzung. Alle Lernstände werden lokal gespeichert.</p>
       </div>
 
       <div class="grid-3">
         <div class="card mode-card">
           <div>
-            <span class="tag live">Aktiv – Alle 42 Nawawi-Hadithe</span>
+            <span class="tag live">Aktiv – Alle 42 Nawawi-Hadithe (DE)</span>
             <h3 style="margin: 10px 0 6px;">Guided Reading</h3>
             <p style="color: var(--muted); font-size: 14px;">
-              Originaltext inkl. Überliefererkette (Sunnah.com-Datensatz) neben der vollständigen Übersetzung, Wortanalyse (Ism/Fi‘l/Harf) und Ṣarf-Verbformen.
+              Originaltext inkl. Überliefererkette (Sunnah.com-Datensatz) neben der vollständigen deutschen Übersetzung, Wortanalyse (Ism/Fi‘l/Harf) und Ṣarf-Verbformen.
             </p>
           </div>
           <button class="primary" onclick="switchView('reader')">Guided Reading öffnen</button>
@@ -333,7 +330,7 @@
       <div class="toolbar">
         <div>
           <h2>Guided Reading – 40 Hadithe von an-Nawawi</h2>
-          <p style="color: var(--muted); font-size: 14px;">Originaltext mit Überliefererkette (rechts) und vollständiger Übersetzung (links). Tippe auf jedes Wort.</p>
+          <p style="color: var(--muted); font-size: 14px;">Originaltext mit Überliefererkette (rechts) und vollständiger deutscher Übersetzung (links). Tippe auf jedes Wort.</p>
         </div>
         <button class="primary" onclick="openAddTextModal()">+ Eigenen Text hinzufügen</button>
       </div>
@@ -348,7 +345,7 @@
         <div class="translation-box">
           <div class="box-meta">
             <div>
-              <h3 id="trans-title">Übersetzung</h3>
+              <h3 id="trans-title">Deutsche Übersetzung</h3>
               <small id="trans-badge" style="color: var(--muted);"></small>
             </div>
             <a id="sunnah-link" href="https://sunnah.com/nawawi40" target="_blank" rel="noopener">Sunnah.com ↗</a>
@@ -458,7 +455,6 @@
     function stripTashkil(text) { return (text || '').replace(TASHKIL_REGEX, ''); }
     function normalizeWord(tok) { return stripTashkil(tok).replace(/[،.:؛؟!«»"()\[\]]/g, '').trim(); }
 
-    // --- Wörterbuch mit Ism / Fi‘l / Harf + Ṣarf (Māḍī, Muḍāriʿ, Maṣdar) ---
     const WORD_DICT = {
       'عن': { word_type: 'Harf (حرف)', root: '—', meaning_de: 'von, über (Überlieferung)', grammar_note: 'Präposition (حرف جر)' },
       'قال': { word_type: 'Fi‘l (فعل)', root: 'ق و ل', meaning_de: 'er sagte', grammar_note: 'Verb Perfekt, 3. Pers. Sg. mask.', verb_forms: { madhi: 'قَالَ', mudhari: 'يَقُولُ', masdar: 'قَوْلًا' } },
@@ -501,7 +497,6 @@
       'رواه': { word_type: 'Fi‘l (فعل)', root: 'ر و ي', meaning_de: 'überlieferte es', grammar_note: 'Verb Perfekt + Objektpronomen هُ', verb_forms: { madhi: 'رَوَى', mudhari: 'يَرْوِي', masdar: 'رِوَايَةً' } }
     };
 
-    // Deutsche Titel für alle 42 Hadithe
     const NAWAWI_TITLES_DE = {
       1: 'Die Taten sind entsprechend den Absichten',
       2: 'Islam, Iman und Ihsan (Hadith von Dschibril)',
@@ -547,23 +542,10 @@
       42: 'Die unermessliche Vergebung Allahs (Hadith Qudsi)'
     };
 
-    // Vollständige deutsche Übersetzungen (inkl. Überliefererkette) für die ersten Hadithe
-    const DE_TRANSLATIONS = {
-      1: 'Vom Befehlshaber der Gläubigen, Abu Hafs Umar ibn al-Khattab (möge Allah mit ihm zufrieden sein), der sagte: Ich hörte den Gesandten Allahs (Allahs Segen und Frieden auf ihm) sagen:\n\n„Wahrlich, die Taten sind entsprechend den Absichten, und wahrlich, jedem Menschen steht nur das zu, was er beabsichtigt hat. Wer also seine Auswanderung (Hidschra) zu Allah und Seinem Gesandten unternimmt, dessen Auswanderung ist zu Allah und Seinem Gesandten. Und wer seine Auswanderung wegen etwas Weltlichem unternimmt, das er erlangen möchte, oder wegen einer Frau, die er heiraten möchte, dessen Auswanderung ist zu dem, wofür er ausgewandert ist.“\n\nÜberliefert von al-Bukhari und Muslim.',
-      3: 'Von Abu Abdurrahman Abdullah ibn Umar ibn al-Khattab (möge Allah mit beiden zufrieden sein), der sagte: Ich hörte den Gesandten Allahs (Allahs Segen und Frieden auf ihm) sagen:\n\n„Der Islam wurde auf fünf (Säulen) erbaut: dem Bezeugen, dass es keine anbetungswürdige Gottheit außer Allah gibt und dass Muhammad der Gesandte Allahs ist, dem Verrichten des Gebets, dem Entrichten der Zakah, der Pilgerfahrt zum Hause (der Kaaba) und dem Fasten im Ramadan.“\n\nÜberliefert von al-Bukhari und Muslim.',
-      5: 'Von der Mutter der Gläubigen, Umm Abdullah A‘ischa (möge Allah mit ihr zufrieden sein), die sagte: Der Gesandte Allahs (Allahs Segen und Frieden auf ihm) sagte:\n\n„Wer in dieser unserer Angelegenheit (der Religion) etwas Neues einführt, das nicht zu ihr gehört, so wird es zurückgewiesen.“\n\nÜberliefert von al-Bukhari und Muslim.',
-      7: 'Von Abu Ruqayyah Tamim ibn Aus ad-Dari (möge Allah mit ihm zufrieden sein), dass der Prophet (Allahs Segen und Frieden auf ihm) sagte:\n\n„Die Religion ist aufrichtiger Rat (Nasiha).“ Wir sagten: „Wem gegenüber?“ Er sagte: „Gegenüber Allah, Seinem Buch, Seinem Gesandten, den Führern der Muslime und ihrer Allgemeinheit.“\n\nÜberliefert von Muslim.',
-      11: 'Von Abu Muhammad al-Hasan ibn Ali ibn Abi Talib, dem Enkel des Gesandten Allahs (Allahs Segen und Frieden auf ihm) und seinem Liebling (möge Allah mit beiden zufrieden sein), der sagte: Ich prägte mir vom Gesandten Allahs (Allahs Segen und Frieden auf ihm) ein:\n\n„Lass das, was dir Zweifel bereitet, zugunsten dessen, was dir keine Zweifel bereitet.“\n\nÜberliefert von at-Tirmidhi und an-Nasa‘i.',
-      12: 'Von Abu Huraira (möge Allah mit ihm zufrieden sein), der sagte: Der Gesandte Allahs (Allahs Segen und Frieden auf ihm) sagte:\n\n„Zur Vollkommenheit des Islam eines Menschen gehört es, dass er das lässt, was ihn nichts angeht.“\n\nÜberliefert von at-Tirmidhi und anderen.',
-      13: 'Von Abu Hamza Anas ibn Malik (möge Allah mit ihm zufrieden sein), dem Diener des Gesandten Allahs (Allahs Segen und Frieden auf ihm), vom Propheten (Allahs Segen und Frieden auf ihm), der sagte:\n\n„Keiner von euch glaubt wahrhaftig, bis er für seinen Bruder das liebt, was er für sich selbst liebt.“\n\nÜberliefert von al-Bukhari und Muslim.',
-      16: 'Von Abu Huraira (möge Allah mit ihm zufrieden sein), dass ein Mann zum Propheten (Allahs Segen und Frieden auf ihm) sagte: „Gib mir einen Rat!“ Er sagte: „Werde nicht zornig!“ Der Mann wiederholte seine Bitte mehrmals, und er sagte jedes Mal: „Werde nicht zornig!“\n\nÜberliefert von al-Bukhari.'
-    };
-
-    // --- State ---
     let showTashkil = StorageService.get('showTashkil', true);
     let customTexts = StorageService.get('customTexts', []);
     let wordStatus = StorageService.get('wordStatus', {});
-    let nawawiTexts = StorageService.get('nawawi_cache_v1', []);
+    let nawawiTexts = StorageService.get('nawawi_cache_v2', []);
     let activeTextId = 'nawawi-1';
     let selectedWordIdx = null;
     let vocabFilter = 'all';
@@ -604,31 +586,31 @@
         return;
       }
       try {
-        const [araRes, engRes] = await Promise.all([
+        const [araRes, deRes, engRes] = await Promise.all([
           fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi.min.json'),
+          fetch('./nawawi-de.json'),
           fetch('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-nawawi.min.json')
         ]);
         const araData = await araRes.json();
-        const engData = await engRes.json();
+        const deMap = deRes.ok ? await deRes.json() : {};
+        const engData = engRes.ok ? await engRes.json() : { hadiths: [] };
         const engMap = new Map((engData.hadiths || []).map(h => [h.hadithnumber, h.text]));
 
         nawawiTexts = (araData.hadiths || []).map(h => {
           const num = h.hadithnumber;
-          const deTrans = DE_TRANSLATIONS[num] || null;
-          const engTrans = engMap.get(num) || '';
           return {
             id: 'nawawi-' + num,
             hadithnumber: num,
             title_de: `Hadith ${num}: ${NAWAWI_TITLES_DE[num] || '40 Hadithe von an-Nawawi'}`,
             source: `40 Hadithe von an-Nawawi · Hadith ${num}`,
             sunnah_url: `https://sunnah.com/nawawi40:${num}`,
-            translation_de: deTrans,
-            translation_en: engTrans,
+            translation_de: deMap[String(num)] || null,
+            translation_en: engMap.get(num) || '',
             words: tokenizeArabic(h.text || '')
           };
         });
 
-        StorageService.set('nawawi_cache_v1', nawawiTexts);
+        StorageService.set('nawawi_cache_v2', nawawiTexts);
         renderReader();
       } catch (err) {
         document.getElementById('arabic-passage').textContent = 'Fehler beim Laden der 42 Nawawi-Hadithe. Bitte Internetverbindung prüfen und Seite neu laden.';
@@ -703,7 +685,7 @@
         badgeEl.textContent = 'Vollständige deutsche Übersetzung (inkl. Isnād)';
         transEl.textContent = current.translation_de;
       } else if (current.translation_en) {
-        badgeEl.textContent = 'Sunnah.com Referenzübersetzung (Englisch – deutsche Übersetzung folgt)';
+        badgeEl.textContent = 'Sunnah.com Referenzübersetzung (Englisch)';
         transEl.textContent = current.translation_en;
       } else {
         badgeEl.textContent = 'Eigener Text';
